@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Fox Pod • Pods Premium</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a0a0f; --bg2: #111118; --card: #16161e; --border: #2a2a3a;
+      --accent: #f97316; --accent2: #a855f7; --text: #f1f0f5; --muted: #9290a8;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; }
+
+    nav { position:fixed; top:0; left:0; right:0; z-index:1000; background:rgba(10,10,15,0.95); backdrop-filter:blur(20px); padding:16px 5%; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); }
+    .logo { font-size:1.8rem; font-weight:900; background:linear-gradient(135deg,#f97316,#a855f7); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+
+    .cart-btn { background: linear-gradient(135deg, #f97316, #fb923c); color: white; border: none; padding: 14px 28px; border-radius: 50px; font-weight: 700; font-size: 1.1rem; cursor: pointer; }
+
+    .hero { min-height:100vh; display:flex; align-items:center; justify-content:center; text-align:center; padding:120px 20px; }
+    .hero h1 { font-size:clamp(2.8rem, 8vw, 5.5rem); font-weight:900; line-height:1.1; }
+    .gradient-text { background:linear-gradient(135deg,#f97316,#a855f7,#ec4899); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+
+    .filters { text-align:center; margin:40px 0; display:flex; flex-wrap:wrap; justify-content:center; gap:12px; }
+    .filter-btn { padding:10px 22px; background:var(--card); border:1px solid var(--border); border-radius:50px; cursor:pointer; font-weight:600; }
+    .filter-btn.active { background:linear-gradient(135deg,var(--accent),var(--accent2)); color:white; border:none; }
+
+    .product-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px,1fr)); gap:24px; margin-top:20px; }
+    .product-card { background:var(--card); border:1px solid var(--border); border-radius:20px; overflow:hidden; transition:all .3s; cursor:pointer; }
+    .product-card:hover { transform:translateY(-10px); border-color:var(--accent); }
+    .prod-img { height:260px; background-size:cover; background-position:center; background-color:#1a0535; }
+    .prod-info { padding:20px; }
+    .prod-name { font-size:1.2rem; font-weight:700; margin-bottom:10px; }
+    .select-btn { width:100%; padding:14px; background:linear-gradient(135deg,#f97316,#a855f7); border:none; border-radius:12px; color:white; font-weight:700; cursor:pointer; }
+
+    .modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.9); z-index:2000; align-items:center; justify-content:center; }
+    .modal-content { background:var(--card); max-width:520px; border-radius:20px; padding:25px; text-align:center; }
+    .flavor-option { padding:14px; margin:8px 0; background:var(--bg2); border:1px solid var(--border); border-radius:12px; cursor:pointer; text-align:left; }
+    .flavor-option:hover { background:var(--accent); color:white; }
+    .qty-control { display:flex; align-items:center; gap:10px; margin:20px 0; justify-content:center; }
+    .qty-btn { width:45px; height:45px; background:var(--border); border:none; border-radius:10px; color:white; font-size:1.5rem; cursor:pointer; }
+    .qty-number { min-width:70px; text-align:center; background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:10px; font-weight:700; font-size:1.2rem; cursor:pointer; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">🦊 Fox Pod</div>
+  <button onclick="showSection('checkout')" class="cart-btn">🛒 Carrinho (<span id="cartCount">0</span>)</button>
+</nav>
+
+<div id="store">
+  <section class="hero">
+    <div>
+      <h1>A raposa que <span class="gradient-text">sabe de vapor</span></h1>
+      <p style="font-size:1.4rem; max-width:700px; margin:25px auto;">Qualidade premium • Sabores incríveis • Entrega rápida</p>
+      <button onclick="document.getElementById('produtos').scrollIntoView({behavior:'smooth'})" style="padding:18px 45px; font-size:1.2rem; border-radius:50px; background:linear-gradient(135deg,#f97316,#a855f7); border:none; color:white; font-weight:700; cursor:pointer;">
+        Ver Produtos
+      </button>
+    </div>
+  </section>
+
+  <div class="filters" id="filters"></div>
+  <section id="produtos">
+    <div class="product-grid" id="productGrid"></div>
+  </section>
+</div>
+
+<div id="checkout" style="display:none; padding:40px 5%; max-width:1100px; margin:0 auto;">
+  <h2 style="text-align:center; margin-bottom:30px;">🛒 Finalizar Pedido</h2>
+  <div id="cartItems"></div>
+  
+  <div style="text-align:center; margin-top:40px; display:flex; gap:15px; justify-content:center; flex-wrap:wrap;">
+    <button onclick="showSection('store')" style="padding:14px 32px; background:#ef4444; border:1px solid var(--border); border-radius:50px; cursor:pointer; font-size:1.1rem;">
+      ← Voltar para a Loja
+    </button>
+    <button onclick="finalizeOrder()" style="padding:14px 40px; background:#22c55e; border:none; border-radius:50px; color:white; font-weight:700; font-size:1.1rem; cursor:pointer;">
+      Enviar Pedido no WhatsApp
+    </button>
+  </div>
+</div>
+
+<!-- Modal -->
+<div id="productModal" class="modal">
+  <div class="modal-content">
+    <span onclick="closeModal()" style="float:right; font-size:2rem; cursor:pointer; color:var(--muted);">&times;</span>
+    <div id="modalImage" style="height:260px; background-size:cover; background-position:center; border-radius:16px; margin-bottom:20px;"></div>
+    <h2 id="modalName"></h2>
+
+    <div id="step1">
+      <p style="margin:20px 0 10px; color:var(--muted); font-weight:600;">Escolha o sabor:</p>
+      <div id="flavorsList"></div>
+    </div>
+
+    <div id="step2" style="display:none;">
+      <p style="margin:20px 0 10px; color:var(--muted); font-weight:600;">Quantidade de <strong id="selectedFlavorName"></strong></p>
+      <div class="qty-control">
+        <button class="qty-btn" onclick="changeQty(-1)">−</button>
+        <span class="qty-number" id="qtyDisplay" onclick="editQty()">1</span>
+        <button class="qty-btn" onclick="changeQty(1)">+</button>
+      </div>
+      <button onclick="addToCart()" class="select-btn" style="margin-top:20px;">Adicionar ao Carrinho</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== PRODUTOS COM ESTOQUE POR SABOR ====================
+let products = [
+  { brand: "Ignite", name: "V400 Sweet", price: 130, image: "v 400.png", flavors: [
+    {name: "Peach Berry Ice", stock: 8},
+    {name: "Kiwi Strawberry", stock: 5},
+    {name: "Cool Menthol", stock: 12}
+  ]},
+  { brand: "Ignite", name: "V400 Mix", price: 140, image: "v 400 mix.png", flavors: [
+    {name: "Blueberry Ice + Raspberry", stock: 7},
+    {name: "Cherry Ice + Watermelon", stock: 4}
+  ]},
+  { brand: "ElfBar", name: "45K Pro", price: 140, image: "elfbar 45k.png", flavors: [
+    {name: "Americano Ice", stock: 9},
+    {name: "Miami Mint", stock: 6}
+  ]},
+  { brand: "ElfBar", name: "Ice King", price: 130, image: "elfbar ice king.png", flavors: [
+    {name: "Neon Twist", stock: 8},
+    {name: "Baja Splash", stock: 5}
+  ]},
+  { brand: "Rab Beats", name: "RC 50K", price: 125, image: "rabbeats 50k.jpg", flavors: [
+    {name: "Menthol", stock: 10},
+    {name: "Pineapple Ice", stock: 7}
+  ]}
+];
+
+let cart = [];
+let currentFilter = "all";
+let selectedProductIndex = null;
+let selectedFlavorIndex = null;
+let selectedQty = 1;
+
+function renderFilters() {
+  const brands = ["all", ...new Set(products.map(p => p.brand))];
+  let html = `<button class="filter-btn active" onclick="filterProducts('all')">Todos</button>`;
+  brands.slice(1).forEach(brand => html += `<button class="filter-btn" onclick="filterProducts('${brand}')">${brand}</button>`);
+  document.getElementById('filters').innerHTML = html;
+}
+
+function filterProducts(filter) {
+  currentFilter = filter;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  renderProductGrid();
+}
+
+function renderProductGrid() {
+  const grid = document.getElementById('productGrid');
+  let filtered = currentFilter === "all" ? products : products.filter(p => p.brand === currentFilter);
+
+  grid.innerHTML = filtered.map((p, i) => `
+    <div class="product-card" onclick="showProductModal(${products.indexOf(p)})">
+      <div class="prod-img" style="background-image: url('${p.image}')"></div>
+      <div class="prod-info">
+        <div class="prod-name">${p.brand} ${p.name}</div>
+        <button onclick="event.stopImmediatePropagation(); showProductModal(${products.indexOf(p)})" class="select-btn">Selecionar Sabor</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function showProductModal(i) {
+  selectedProductIndex = i;
+  selectedFlavorIndex = null;
+  selectedQty = 1;
+
+  const p = products[i];
+  document.getElementById('modalImage').style.backgroundImage = `url('${p.image}')`;
+  document.getElementById('modalName').textContent = `${p.brand} ${p.name}`;
+
+  let html = '';
+  p.flavors.forEach((flavor, idx) => {
+    html += `<div class="flavor-option" onclick="chooseFlavor(${idx})">${flavor.name} <span style="color:#4ade80">(${flavor.stock})</span></div>`;
+  });
+  document.getElementById('flavorsList').innerHTML = html;
+  document.getElementById('step1').style.display = 'block';
+  document.getElementById('step2').style.display = 'none';
+  document.getElementById('productModal').style.display = 'flex';
+}
+
+function chooseFlavor(idx) {
+  selectedFlavorIndex = idx;
+  const flavor = products[selectedProductIndex].flavors[idx];
+  if (flavor.stock <= 0) return alert("Sem estoque desse sabor!");
+
+  document.getElementById('step1').style.display = 'none';
+  document.getElementById('step2').style.display = 'block';
+  document.getElementById('selectedFlavorName').textContent = flavor.name;
+  document.getElementById('qtyDisplay').textContent = 1;
+  selectedQty = 1;
+}
+
+function changeQty(delta) {
+  selectedQty = Math.max(1, selectedQty + delta);
+  document.getElementById('qtyDisplay').textContent = selectedQty;
+}
+
+function editQty() {
+  const qty = parseInt(prompt("Digite a quantidade:", selectedQty));
+  if (qty && qty > 0) {
+    selectedQty = qty;
+    document.getElementById('qtyDisplay').textContent = selectedQty;
+  }
+}
+
+function addToCart() {
+  const product = products[selectedProductIndex];
+  const flavor = product.flavors[selectedFlavorIndex];
+
+  if (flavor.stock < selectedQty) {
+    return alert("Quantidade maior que o estoque disponível!");
+  }
+
+  flavor.stock -= selectedQty;
+  for (let i = 0; i < selectedQty; i++) {
+    cart.push({...product, selectedFlavor: flavor.name});
+  }
+
+  document.getElementById('cartCount').textContent = cart.length;
+  alert(`${selectedQty}x ${product.brand} ${product.name} - ${flavor.name} adicionado!`);
+  closeModal();
+}
+
+function closeModal() {
+  document.getElementById('productModal').style.display = 'none';
+}
+
+// Checkout functions
+function showSection(s) {
+  document.getElementById('store').style.display = s === 'store' ? 'block' : 'none';
+  document.getElementById('checkout').style.display = s === 'checkout' ? 'block' : 'none';
+  if (s === 'checkout') showCart();
+}
+
+function showCart() {
+  let html = '', total = 0;
+  cart.forEach((item, i) => {
+    total += item.price;
+    const flavor = item.selectedFlavor ? ` - ${item.selectedFlavor}` : '';
+    html += `<div style="background:var(--card); padding:18px; margin:12px 0; border-radius:12px; display:flex; justify-content:space-between;">
+      <strong>${item.brand} ${item.name}${flavor}</strong>
+      <span>R$ ${item.price.toFixed(2)} <button onclick="removeItem(${i})" style="color:#ef4444;background:none;border:none;">🗑️</button></span>
+    </div>`;
+  });
+  document.getElementById('cartItems').innerHTML = html || '<p style="text-align:center;padding:60px;color:var(--muted);">Carrinho vazio</p>';
+  document.getElementById('totalPrice').textContent = total.toFixed(2);
+}
+
+function removeItem(i) {
+  cart.splice(i, 1);
+  document.getElementById('cartCount').textContent = cart.length;
+  showCart();
+}
+
+function finalizeOrder() {
+  if (cart.length === 0) return alert("Carrinho vazio!");
+  let msg = "🦊 *Novo Pedido - Fox Pod*\n\n";
+  cart.forEach(p => {
+    const flavor = p.selectedFlavor ? ` (${p.selectedFlavor})` : '';
+    msg += `• ${p.brand} ${p.name}${flavor} - R$ ${p.price.toFixed(2)}\n`;
+  });
+  msg += `\n💰 Total: R$ ${cart.reduce((a,b)=>a+b.price,0).toFixed(2)}`;
+  window.open(`https://wa.me/11987113928?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+window.onload = () => {
+  renderFilters();
+  renderProductGrid();
+};
+</script>
+</body>
+</html>
